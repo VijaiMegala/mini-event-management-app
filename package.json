@@ -1,0 +1,50 @@
+{
+  "name": "event-management-monorepo",
+  "version": "1.0.0",
+  "description": "Event Management System - Full Stack Monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd apps/backend && composer run dev",
+    "dev:frontend": "cd apps/frontend && npm run dev",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd apps/backend && composer install --no-dev --optimize-autoloader",
+    "build:frontend": "cd apps/frontend && npm run build",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd apps/backend && composer run test",
+    "test:frontend": "cd apps/frontend && npm run test",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd apps/backend && ./vendor/bin/pint",
+    "lint:frontend": "cd apps/frontend && npm run lint",
+    "install:all": "npm install && cd apps/backend && composer install && cd ../frontend && npm install",
+    "clean": "rm -rf node_modules apps/*/node_modules apps/backend/vendor",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up --build",
+    "setup": "npm run install:all && cd apps/backend && cp .env.example .env && php artisan key:generate && php artisan migrate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0",
+    "php": ">=8.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/event-management-monorepo.git"
+  },
+  "keywords": [
+    "event-management",
+    "laravel",
+    "nextjs",
+    "monorepo",
+    "fullstack"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

@@ -1,0 +1,61 @@
+FROM php:8.2-fpm
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    zip \
+    unzip \
+    sqlite3 \
+    libsqlite3-dev \
+    postgresql-client \
+    libpq-dev \
+    nginx \
+    supervisor
+
+# Clear cache
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-install pdo_pgsql pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd
+
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Copy composer files
+COPY apps/backend/composer.json apps/backend/composer.lock ./
+
+# Install PHP dependencies (production)
+RUN composer install --no-dev --optimize-autoloader --no-scripts
+
+# Copy application code
+COPY apps/backend/ .
+
+# Complete composer setup
+RUN composer dump-autoload --optimize
+
+# Set permissions
+RUN chown -R www-data:www-data /var/www/html
+RUN chmod -R 755 /var/www/html/storage
+RUN chmod -R 755 /var/www/html/bootstrap/cache
+
+# Create SQLite database if it doesn't exist
+RUN touch database/database.sqlite
+
+# Copy nginx configuration
+COPY apps/backend/nginx.conf /etc/nginx/sites-available/default
+
+# Copy supervisor configuration
+COPY apps/backend/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# Expose port
+EXPOSE 8000
+
+# Start supervisor
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
